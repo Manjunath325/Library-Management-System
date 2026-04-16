@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="x-ua-compatible" content="ie=edge">
+	<title>All Authors</title>
+
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.4.1/css/all.css">
+
+	<style>
+		body {
+			font-family: 'Inter', sans-serif;
+			background-image: url('/img/library_bg.png');
+			background-size: cover;
+			background-position: center;
+			background-attachment: fixed;
+		}
+
+		body::before {
+			content: "";
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			z-index: -1;
+		}
+
+		.card-container {
+			background: rgba(255, 255, 255, 0.95);
+			border-radius: 15px;
+			box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+			padding: 30px;
+			margin-top: 40px;
+			margin-bottom: 40px;
+		}
+
+		.table {
+			background-color: white;
+			border-radius: 10px;
+			overflow: hidden;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+		}
+
+		.table thead th {
+			background-color: #2c3e50;
+			color: white;
+			border: none;
+			font-weight: 500;
+			text-transform: uppercase;
+			font-size: 0.85rem;
+			letter-spacing: 0.5px;
+			padding: 15px;
+		}
+
+		.table tbody td {
+			vertical-align: middle;
+			padding: 15px;
+			color: #495057;
+			border-color: #f1f3f5;
+		}
+
+		.table-hover tbody tr:hover {
+			background-color: #f8f9fa;
+		}
+
+		.btn-custom {
+			border-radius: 8px;
+			font-weight: 500;
+			padding: 10px 20px;
+			transition: all 0.3s;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+		}
+
+		.btn-custom:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+		}
+
+		.action-btn {
+			border-radius: 8px;
+			width: 38px;
+			height: 38px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding: 0;
+			margin: 0 2px;
+			transition: all 0.2s;
+		}
+
+		.action-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+		}
+
+		.action-btn i {
+			margin: 0 !important;
+		}
+
+		.page-title {
+			font-weight: 600;
+			color: #2c3e50;
+		}
+	</style>
+</head>
+
+<body>
+	<div th:insert="comman/header :: header"></div>
+
+	<div class="container card-container">
+		<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+			<h2 class="page-title mb-0"><i class="fas fa-users mr-2 text-primary"></i> Author Management</h2>
+			<div>
+				<a href="/addAuthor" class="btn btn-dark btn-custom mr-2">
+					<i class="fas fa-plus mr-1"></i> Add Author
+				</a>
+				<a href="/export/all-author" class="btn btn-info btn-custom">
+					<i class="fas fa-file-csv mr-1"></i> Export CSV
+				</a>
+			</div>
+		</div>
+
+		<div th:switch="${authors}">
+			<div class="col-md-12 px-0">
+				<h3 th:case="null" class="text-center text-muted my-5 font-weight-light">No records found !!</h3>
+				<div th:case="*">
+					<div class="table-responsive">
+						<table class="table table-hover">
+							<thead>
+								<tr>
+									<th>Author Name</th>
+									<th>Description</th>
+									<th class="text-center">Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="author : ${authors}">
+									<td th:text="${author.name}" class="font-weight-600 text-dark"></td>
+									<td th:text="${author.description}"></td>
+									<td class="text-center">
+										<a th:href="@{/updateAuthor/{id}(id=${author.id})}"
+											class="btn btn-warning action-btn text-white" title="Edit"><i
+												class="fas fa-pen"></i></a>
+										<a th:href="@{/remove-author/{id}(id=${author.id})}"
+											class="btn btn-danger action-btn" title="Delete"><i
+												class="fas fa-trash"></i></a>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<div th:if="${authors.totalPages > 0}" class="d-flex justify-content-center mt-4">
+						<ul class="pagination shadow-sm">
+							<li class="page-item" th:each="pageNumber : ${pageNumbers}"
+								th:classappend="${pageNumber==authors.number + 1} ? active">
+								<a class="page-link border-0"
+									th:href="@{/authors(size=${authors.size}, page=${pageNumber})}"
+									th:text=${pageNumber}></a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+</body>
+
+</html>
